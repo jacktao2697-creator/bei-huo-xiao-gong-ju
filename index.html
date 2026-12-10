@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>备货小工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      :root{
+        --bg:#f6f7f2;
+        --surface:#ffffff;
+        --surface-2:#eef2e6;
+        --ink:#1c2419;
+        --ink-2:#4c5a48;
+        --ink-3:#71806c;
+        --line:#dde3d2;
+        --green:#2e6b34;
+        --green-deep:#1d4a24;
+        --green-soft:#e3efe0;
+        --amber:#b45309;
+        --amber-soft:#fdf0dc;
+        --red:#b3372c;
+        --red-soft:#fbe9e6;
+        --code-bg:#1d261c;
+        --code-ink:#dce8d8;
+        --shadow:0 1px 2px rgba(28,36,25,.05),0 8px 24px rgba(28,36,25,.06);
+        --radius:16px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#131711;
+          --surface:#1c221a;
+          --surface-2:#232b20;
+          --ink:#edf2e8;
+          --ink-2:#b9c4b0;
+          --ink-3:#8b9a83;
+          --line:#333d2f;
+          --green:#7cc584;
+          --green-deep:#a5dba9;
+          --green-soft:#24351f;
+          --amber:#e8a04c;
+          --amber-soft:#3a2c14;
+          --red:#ef8a7d;
+          --red-soft:#3d201b;
+          --code-bg:#0d110c;
+          --code-ink:#cfe0c9;
+          --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+        font-size:16px;line-height:1.65;
+        -webkit-font-smoothing:antialiased;
+      }
+      .wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+      h1,h2,h3{font-family:"Noto Serif SC","Noto Sans SC",serif;line-height:1.3;margin:0}
+      p{margin:0}
+      button{font:inherit;cursor:pointer}
+      :focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:6px}
+
+      /* ---------- intro ---------- */
+      .intro{padding:44px 0 8px}
+      .intro h1{font-size:clamp(28px,5.4vw,44px);font-weight:900;max-width:16em}
+      .intro h1 em{font-style:normal;color:var(--green)}
+      .intro .lede{margin-top:14px;font-size:17px;color:var(--ink-2);max-width:38em}
+      .intro-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+      .intro-steps span{
+        display:inline-flex;align-items:center;gap:8px;
+        background:var(--surface);border:1px solid var(--line);border-radius:999px;
+        padding:7px 14px 7px 8px;font-size:14px;font-weight:500;
+      }
+      .intro-steps b{
+        width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;
+        display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none;
+      }
+      @media (prefers-color-scheme: dark){ .intro-steps b{color:#131711} }
+
+      /* ---------- summary strip ---------- */
+      .strip{
+        display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px;
+      }
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+      .stat .num{font-size:28px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+      .stat .num small{font-size:15px;font-weight:700;color:var(--ink-2)}
+      .stat .lab{font-size:13.5px;color:var(--ink-2);margin-top:2px}
+      .stat.warn .num{color:var(--amber)}
+      @media (max-width:720px){ .strip{grid-template-columns:1fr 1fr} }
+
+      /* ---------- layout ---------- */
+      .grid{display:grid;grid-template-columns:380px 1fr;gap:20px;margin-top:20px;align-items:start}
+      @media (max-width:880px){ .grid{grid-template-columns:1fr} }
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+      .card h2{font-size:20px;font-weight:900}
+      .card .sub{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+      /* ---------- form ---------- */
+      form{display:grid;gap:14px;margin-top:18px}
+      label{display:block;font-size:14px;font-weight:700}
+      label .hint{font-weight:400;color:var(--ink-3);font-size:13px}
+      input,select{
+        width:100%;margin-top:6px;padding:10px 12px;font:inherit;font-size:16px;
+        background:var(--bg);color:var(--ink);
+        border:1.5px solid var(--line);border-radius:10px;
+      }
+      input:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--green-soft)}
+      .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .leftover-preview{
+        background:var(--surface-2);border-radius:10px;padding:10px 14px;font-size:14.5px;
+      }
+      .leftover-preview b{font-size:17px}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        border-radius:10px;border:1.5px solid transparent;
+        padding:10px 18px;font-weight:700;font-size:15.5px;min-height:44px;
+        transition:transform .06s ease, background .15s ease;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn-primary{background:var(--green);color:#fff;width:100%}
+      @media (prefers-color-scheme: dark){ .btn-primary{color:#131711} }
+      .btn-primary:hover{background:var(--green-deep)}
+      .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+      .btn-ghost:hover{border-color:var(--green);color:var(--green)}
+      .btn-small{padding:6px 12px;min-height:38px;font-size:14px}
+      .form-err{display:none;background:var(--red-soft);color:var(--red);border-radius:10px;padding:10px 14px;font-size:14.5px;font-weight:500}
+      .form-err.show{display:block}
+      .demo-note{
+        margin-top:16px;font-size:13.5px;color:var(--ink-2);
+        background:var(--amber-soft);border-radius:10px;padding:10px 14px;
+      }
+      .demo-note button{background:none;border:none;color:var(--amber);font-weight:700;text-decoration:underline;padding:4px;min-height:36px}
+
+      /* ---------- records ---------- */
+      .dish-block{border-top:1px solid var(--line);padding:16px 0 4px}
+      .dish-block:first-of-type{border-top:none;padding-top:6px}
+      .dish-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .dish-head h3{font-size:17px;font-weight:900;font-family:"Noto Sans SC",sans-serif}
+      .dish-head .meta{font-size:13px;color:var(--ink-3)}
+      .rec-row{
+        display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);
+        font-size:14.5px;font-variant-numeric:tabular-nums;
+      }
+      .rec-row:last-child{border-bottom:none}
+      .rec-row .date{width:118px;flex:none;color:var(--ink-2);font-size:13.5px;white-space:nowrap}
+      .rec-row .nums{flex:1;color:var(--ink-2)}
+      .rec-row .nums b{color:var(--ink)}
+      .waste-pill{flex:none;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--green-soft);color:var(--green-deep)}
+      .waste-pill.mid{background:var(--amber-soft);color:var(--amber)}
+      .waste-pill.high{background:var(--red-soft);color:var(--red)}
+      .icon-btn{
+        flex:none;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);
+        background:transparent;color:var(--ink-3);display:inline-flex;align-items:center;justify-content:center;
+      }
+      .icon-btn:hover{color:var(--red);border-color:var(--red)}
+      .bars{display:flex;gap:5px;align-items:flex-end;height:44px;margin:10px 0 2px}
+      .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:0;height:100%}
+      .bar .prep{border:1.5px solid var(--ink-3);border-bottom:none;border-radius:4px 4px 0 0;position:relative}
+      .bar .soldbar{background:var(--green);border-radius:3px 3px 0 0;width:100%}
+      .bar-lab{font-size:11px;color:var(--ink-3);text-align:center;margin-top:4px}
+      .empty{padding:28px 10px;text-align:center;color:var(--ink-2);font-size:15px}
+      .records-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+      /* ---------- suggestion ---------- */
+      .suggest-section{margin-top:20px}
+      .flow-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+      .flow-picker button{
+        border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+        border-radius:999px;padding:8px 16px;font-weight:600;font-size:14.5px;min-height:44px;
+      }
+      .flow-picker button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+      @media (prefers-color-scheme: dark){ .flow-picker button[aria-pressed="true"]{color:#131711} }
+      .tomorrow-hint{font-size:14px;color:var(--ink-2);margin-top:10px}
+      .suggest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+      .sug{
+        background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+        padding:18px;box-shadow:var(--shadow);
+      }
+      .sug .dish{font-weight:900;font-size:16.5px}
+      .sug .big{font-size:40px;font-weight:900;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+      .sug .big small{font-size:16px;color:var(--ink-2);font-weight:700}
+      .sug .delta{font-size:14px;font-weight:700;margin-top:2px}
+      .sug .delta.down{color:var(--green)}
+      .sug .delta.up{color:var(--amber)}
+      .sug .why{font-size:14px;color:var(--ink-2);margin-top:8px}
+      .sug .rate{margin-top:10px}
+
+      /* ---------- how it works ---------- */
+      .section{margin-top:44px}
+      .section > h2{font-size:24px;font-weight:900}
+      .section > .sub{color:var(--ink-2);margin-top:6px;max-width:42em}
+      .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+      @media (max-width:720px){ .how{grid-template-columns:1fr} }
+      .how .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+      .how .n{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:900;color:var(--green)}
+      .how h3{font-family:"Noto Sans SC",sans-serif;font-size:16px;font-weight:900;margin-top:6px}
+      .how p{font-size:14.5px;color:var(--ink-2);margin-top:4px}
+      .how code{background:var(--surface-2);border-radius:6px;padding:1px 6px;font-size:13.5px}
+
+      /* ---------- github steps ---------- */
+      .gh-steps{display:grid;gap:14px;margin-top:18px}
+      .gh-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow)}
+      .gh-step h3{font-family:"Noto Sans SC",sans-serif;font-size:16.5px;font-weight:900;display:flex;gap:10px;align-items:center}
+      .gh-step h3 .n{
+        width:28px;height:28px;flex:none;border-radius:50%;background:var(--green);color:#fff;
+        display:inline-flex;align-items:center;justify-content:center;font-size:14px;
+      }
+      @media (prefers-color-scheme: dark){ .gh-step h3 .n{color:#131711} }
+      .gh-step p{font-size:15px;color:var(--ink-2);margin-top:8px;max-width:44em}
+      .gh-step p b{color:var(--ink)}
+      .codebox{margin-top:12px;background:var(--code-bg);border-radius:12px;overflow:hidden}
+      .codebox-head{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 16px;color:var(--code-ink);font-size:13px}
+      .copy-btn{
+        background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:8px;
+        padding:6px 14px;font-size:13.5px;font-weight:700;min-height:38px;
+      }
+      .copy-btn:hover{background:rgba(255,255,255,.22)}
+      .codebox pre{margin:0;padding:4px 16px 16px;overflow-x:auto}
+      .codebox code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;color:var(--code-ink);white-space:pre}
+      .next-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+      .next-list li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+      .next-list .k{flex:none;font-weight:900;color:var(--green);font-family:"Noto Serif SC",serif}
+      .toast{
+        position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+        background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;
+        font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+        max-width:calc(100vw - 40px);text-align:center;
+      }
+      .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+      footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="intro">
+        <h1>备多了剩，备少了不够卖。<br />先把每天的数<em>记下来</em>，明天备多少就有谱了。</h1>
+        <p class="lede">这是备货小工具的第一版，专给小餐饮店用：每天打烊花一分钟，记下每道菜备了多少、卖了多少，它就按最近几天的实际销量，算出明天建议备多少份——剩得越多的菜，建议备得越少。</p>
+        <div class="intro-steps" aria-label="使用步骤">
+          <span><b>1</b> 打烊记今天的数</span>
+          <span><b>2</b> 看明天的建议量</span>
+          <span><b>3</b> 照着备，剩菜慢慢变少</span>
+        </div>
+      </header>
+
+      <section class="strip" aria-label="累计概览">
+        <div class="stat"><div class="num" id="statDays">0 <small>天</small></div><div class="lab">已记录天数</div></div>
+        <div class="stat"><div class="num" id="statPrep">0 <small>份</small></div><div class="lab">累计备货</div></div>
+        <div class="stat warn"><div class="num" id="statLeft">0 <small>份</small></div><div class="lab">累计剩下没卖掉</div></div>
+        <div class="stat warn"><div class="num" id="statWaste">—</div><div class="lab">平均剩菜率（剩下 ÷ 备货）</div></div>
+      </section>
+
+      <div class="grid">
+        <!-- ============ 记录表单 ============ -->
+        <section class="card" aria-labelledby="formTitle">
+          <h2 id="formTitle">记今天的数</h2>
+          <p class="sub">一道菜填一行。剩下多少不用填，备货减卖出就是。</p>
+          <form id="recForm" novalidate>
+            <div>
+              <label for="fDish">菜名
+                <input id="fDish" name="dish" type="text" placeholder="例如：海南鸡饭" list="dishList" autocomplete="off" />
+              </label>
+              <datalist id="dishList"></datalist>
+            </div>
+            <div>
+              <label for="fDate">日期
+                <input id="fDate" name="date" type="date" />
+              </label>
+            </div>
+            <div class="row2">
+              <label for="fPrep">备了多少份
+                <input id="fPrep" name="prepared" type="number" inputmode="numeric" min="0" step="1" placeholder="80" />
+              </label>
+              <label for="fSold">卖了多少份
+                <input id="fSold" name="sold" type="number" inputmode="numeric" min="0" step="1" placeholder="72" />
+              </label>
+            </div>
+            <div>
+              <label for="fCost">每份成本 <span class="hint">（选填，单位 S$，用来估算剩菜丢掉多少钱）</span>
+                <input id="fCost" name="cost" type="number" inputmode="decimal" min="0" step="0.1" placeholder="3.5" />
+              </label>
+            </div>
+            <div class="leftover-preview" id="leftPreview" aria-live="polite">填好备货和卖出，这里会算出今天剩多少。</div>
+            <div class="form-err" id="formErr" role="alert"></div>
+            <button class="btn btn-primary" type="submit">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              记下来
+            </button>
+          </form>
+          <div class="demo-note" id="demoNote">
+            下面预填的是<b>示例数据</b>（鸡饭、炒粿条、罗惹，编的数），让你先看懂怎么算。试明白了，点
+            <button type="button" id="clearDemo">清空示例，填我自己的</button>
+            就从零开始。
+          </div>
+        </section>
+
+        <!-- ============ 记录列表 ============ -->
+        <section class="card" aria-labelledby="listTitle">
+          <h2 id="listTitle">已经记下的</h2>
+          <p class="sub">按菜分组，最近的在最上面。条纹柱：灰框是备货，绿柱是实际卖出——绿柱越短，剩得越多。</p>
+          <div id="recList"></div>
+          <div class="records-actions">
+            <button class="btn btn-ghost btn-small" type="button" id="dlCsv">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
+              导出记录（CSV）
+            </button>
+            <button class="btn btn-ghost btn-small" type="button" id="dlHtml">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M16 3h5v5M21 3l-7.5 7.5"/></svg>
+              下载这个工具（HTML 文件）
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ 明日建议 ============ -->
+      <section class="card suggest-section" aria-labelledby="sugTitle">
+        <h2 id="sugTitle">明天建议备多少</h2>
+        <p class="sub">按每道菜最近 7 条记录的平均销量算，再看剩菜多不多自动增减。明天人流如果跟平时不一样，先选一下：</p>
+        <div class="flow-picker" role="group" aria-label="明天人流预估">
+          <button type="button" data-flow="0.9" aria-pressed="false">人流少一点（如下雨）</button>
+          <button type="button" data-flow="1" aria-pressed="true">和平时差不多</button>
+          <button type="button" data-flow="1.12" aria-pressed="false">人流多一点（如周末）</button>
+          <button type="button" data-flow="1.25" aria-pressed="false">有活动 / 节日</button>
+        </div>
+        <p class="tomorrow-hint" id="tomorrowHint"></p>
+        <div class="suggest-grid" id="sugGrid"></div>
+        <div class="records-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="copyList">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制明天的备货清单
+          </button>
+        </div>
+        <p class="sub" style="margin-top:12px">关掉这个页面之前，记得先导出记录或复制清单留底——记录只存在当前页面里，关掉就清空了。</p>
+      </section>
+
+      <!-- ============ 怎么算的 ============ -->
+      <section class="section" aria-labelledby="howTitle">
+        <h2 id="howTitle">建议量是怎么算出来的</h2>
+        <p class="sub">没有黑箱，就是小店老板心里那本账，写成了三条规则。以后想升级成真正的 AI 预测，也是从这三条往上加。</p>
+        <div class="how">
+          <div class="step">
+            <div class="n">一</div>
+            <h3>先看平时卖多少</h3>
+            <p>取每道菜最近 7 条记录的平均卖出份数当底子。比如鸡饭平均一天卖 76 份，明天的建议就从 76 上下浮动，不会拍脑袋。</p>
+          </div>
+          <div class="step">
+            <div class="n">二</div>
+            <h3>剩得越多，备得越少</h3>
+            <p>平均剩菜率超过 20%，建议量自动打九二折；超过 10%，打九七折。反过来，要是有一半的日子都卖光了，说明备少了，建议量加 6%。</p>
+          </div>
+          <div class="step">
+            <div class="n">三</div>
+            <h3>再看明天的人流</h3>
+            <p>下雨天、周末、节日，人流不一样。你在上面选的人流预估会再乘上去：少一点 ×0.9，节日 ×1.25。最后四舍五入到整份。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GitHub 起步 ============ -->
+      <section class="section" aria-labelledby="ghTitle">
+        <h2 id="ghTitle">把它变成你的第一个 GitHub 项目</h2>
+        <p class="sub">你 GitHub 账号已经注册好了，Supabase 也登录过了。跟着下面四步走，一步只做一件事，二十分钟能走完前两步。</p>
+        <div class="gh-steps">
+          <div class="gh-step">
+            <h3><span class="n">1</span> 在 GitHub 建一个仓库</h3>
+            <p>打开 <b>github.com</b>，点右上角 <b>＋ → New repository</b>。仓库名填 <b>bei-huo-xiao-gong-ju</b>，选 <b>Public</b>，其他选项都不用勾，点 <b>Create repository</b>。这一步就是给项目在网上安个家。</p>
+          </div>
+          <div class="gh-step">
+            <h3><span class="n">2</span> 把这个工具传上去</h3>
+            <p>先点上面记录区的<b>「下载这个工具（HTML 文件）」</b>，得到一个 <b>index.html</b>。回到刚建的仓库页面，点 <b>uploading an existing file</b>，把 index.html 拖进去，点 <b>Commit changes</b>。传完刷新页面能看到文件，你的第一个项目就上线了。</p>
+          </div>
+          <div class="gh-step">
+            <h3><span class="n">3</span> 在 Supabase 建一张存记录的表</h3>
+            <p>这一步先不急着连代码，只是把“数据库的格子”准备好：打开 <b>supabase.com</b> 进你的项目，左侧点 <b>SQL Editor</b>，把下面这段粘贴进去，点 <b>Run</b>。跑完之后，每天记的数就有地方存了，不怕关页面丢失。</p>
+            <div class="codebox">
+              <div class="codebox-head"><span>在 Supabase 的 SQL Editor 里运行</span><button class="copy-btn" type="button" data-copy="sql">复制</button></div>
+              <pre><code id="sqlCode">create table daily_records (
+  id bigint generated always as identity primary key,
+  dish text not null,          -- 菜名
+  record_date date not null,   -- 哪一天
+  prepared int not null,       -- 备了多少份
+  sold int not null,           -- 卖了多少份
+  cost numeric default 0,      -- 每份成本（S$）
+  created_at timestamptz default now()
+);</code></pre>
+            </div>
+          </div>
+          <div class="gh-step">
+            <h3><span class="n">4</span> 给仓库写一句说明</h3>
+            <p>在仓库里新建一个 <b>README.md</b> 文件，把下面这段粘贴进去。别人（和三个月后的你自己）一看就知道这个项目是干嘛的。</p>
+            <div class="codebox">
+              <div class="codebox-head"><span>README.md</span><button class="copy-btn" type="button" data-copy="readme">复制</button></div>
+              <pre><code id="readmeCode"># 备货小工具
+
+帮小餐饮店减少剩饭的小工具：
+每天记录每道菜备了多少、卖了多少，
+按最近几天的销量算出明天建议备多少份。
+
+## 现在能做的
+- 记录每日备货 / 卖出 / 剩余
+- 给出明日建议备货量
+
+## 接下来想加的
+- 把记录存进 Supabase
+- 按星期几自动调整建议量</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:900;margin-top:26px">走完上面四步，接下来只学这三件小事（按顺序，别跳）</h3>
+        <ul class="next-list">
+          <li><span class="k">先</span><span><b>把记录存进 Supabase。</b>让页面关掉也不丢数据——这是从“小玩具”变成“能用的工具”的关键一步。</span></li>
+          <li><span class="k">再</span><span><b>找一家小店试用一周。</b>每天打烊记一次数，看建议量准不准、剩菜有没有真的变少。真实反馈比多学十个教程有用。</span></li>
+          <li><span class="k">后</span><span><b>再加星期和天气。</b>比如周六自动多备一点、雨天少备一点。功能一个一个加，每加一个就传一次 GitHub，版本就留下来了。</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        备货小工具 v1 · 2026 年 11 月 28 日开工的第一版。建议量是按历史销量的简单估算，实际备货还要看当天的天气、活动和食材保质期。
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- state (in-memory only) ---------- */
+        var seq = 0;
+        function mk(dish, date, prepared, sold, cost) {
+          seq += 1;
+          return { id: seq, dish: dish, date: date, prepared: prepared, sold: sold, cost: cost || 0 };
+        }
+        function dstr(offsetDays) {
+          var d = new Date();
+          d.setDate(d.getDate() + offsetDays);
+          var m = String(d.getMonth() + 1).padStart(2, "0");
+          var day = String(d.getDate()).padStart(2, "0");
+          return d.getFullYear() + "-" + m + "-" + day;
+        }
+        var records = [
+          mk("海南鸡饭", dstr(-4), 80, 72, 3.5),
+          mk("海南鸡饭", dstr(-3), 85, 78, 3.5),
+          mk("海南鸡饭", dstr(-2), 90, 71, 3.5),
+          mk("海南鸡饭", dstr(-1), 82, 80, 3.5),
+          mk("海南鸡饭", dstr(0), 88, 79, 3.5),
+          mk("炒粿条", dstr(-4), 50, 48, 3.0),
+          mk("炒粿条", dstr(-3), 55, 44, 3.0),
+          mk("炒粿条", dstr(-2), 52, 52, 3.0),
+          mk("炒粿条", dstr(-1), 48, 41, 3.0),
+          mk("炒粿条", dstr(0), 54, 50, 3.0),
+          mk("罗惹", dstr(-3), 30, 22, 2.0),
+          mk("罗惹", dstr(-2), 30, 25, 2.0),
+          mk("罗惹", dstr(-1), 28, 19, 2.0),
+          mk("罗惹", dstr(0), 30, 24, 2.0)
+        ];
+        var isDemo = true;
+        var flowFactor = 1;
+
+        /* ---------- helpers ---------- */
+        var $ = function (id) { return document.getElementById(id); };
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        var WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+        function fmtDate(ds) {
+          var p = ds.split("-");
+          var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          return (Number(p[1])) + "月" + (Number(p[2])) + "日 " + WEEK[d.getDay()];
+        }
+        function toast(msg) {
+          var t = $("toast");
+          t.textContent = msg;
+          t.classList.add("show");
+          clearTimeout(t._h);
+          t._h = setTimeout(function () { t.classList.remove("show"); }, 2400);
+        }
+        function groupByDish() {
+          var map = {}, order = [];
+          records.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (r) {
+            if (!map[r.dish]) { map[r.dish] = []; order.push(r.dish); }
+            map[r.dish].push(r);
+          });
+          return order.map(function (name) { return { dish: name, items: map[name] }; });
+        }
+        function suggestionFor(items) {
+          var recent = items.slice(0, 7);
+          var n = recent.length;
+          var avgSold = recent.reduce(function (s, r) { return s + r.sold; }, 0) / n;
+          var avgPrep = recent.reduce(function (s, r) { return s + r.prepared; }, 0) / n;
+          var wasteRate = recent.reduce(function (s, r) { return s + (r.prepared ? (r.prepared - r.sold) / r.prepared : 0); }, 0) / n;
+          var soldOut = recent.filter(function (r) { return r.sold >= r.prepared; }).length;
+          var wf = 1, why = "";
+          if (wasteRate > 0.20) { wf = 0.92; why = "最近平均剩 " + Math.round(wasteRate * 100) + "%，剩得偏多，建议先收一点。"; }
+          else if (wasteRate > 0.10) { wf = 0.97; why = "最近平均剩 " + Math.round(wasteRate * 100) + "%，略有剩余，建议小幅减少。"; }
+          else if (soldOut >= Math.ceil(n / 2)) { wf = 1.06; why = "最近经常卖光，可能备少了，建议多备一点点。"; }
+          else { why = "最近平均剩 " + Math.round(wasteRate * 100) + "%，备货量比较稳，按平均销量来就行。"; }
+          var sug = Math.max(1, Math.round(avgSold * wf * flowFactor));
+          return { sug: sug, avgSold: avgSold, avgPrep: avgPrep, wasteRate: wasteRate, why: why, days: n };
+        }
+
+        /* ---------- render ---------- */
+        function render() {
+          /* summary */
+          var days = {};
+          var tp = 0, ts = 0;
+          records.forEach(function (r) { days[r.date] = 1; tp += r.prepared; ts += r.sold; });
+          var left = tp - ts;
+          $("statDays").innerHTML = Object.keys(days).length + " <small>天</small>";
+          $("statPrep").innerHTML = tp + " <small>份</small>";
+          $("statLeft").innerHTML = left + " <small>份</small>";
+          $("statWaste").textContent = tp ? Math.round(left / tp * 100) + "%" : "—";
+
+          /* dish datalist */
+          var seen = {};
+          $("dishList").innerHTML = groupByDish().map(function (g) {
+            if (seen[g.dish]) return "";
+            seen[g.dish] = 1;
+            return '<option value="' + esc(g.dish) + '"></option>';
+          }).join("");
+
+          /* records list */
+          var list = $("recList");
+          if (!records.length) {
+            list.innerHTML = '<div class="empty">还没有记录。在左边填第一道菜今天的数，就算正式开工了。</div>';
+          } else {
+            list.innerHTML = groupByDish().map(function (g) {
+              var maxPrep = Math.max.apply(null, g.items.map(function (r) { return r.prepared; }).concat([1]));
+              var bars = g.items.slice(0, 7).slice().reverse().map(function (r) {
+                var ph = Math.round(r.prepared / maxPrep * 100);
+                var sh = r.prepared ? Math.round(r.sold / r.prepared * ph) : 0;
+                return '<div class="bar" title="' + esc(fmtDate(r.date)) + "：备 " + r.prepared + "，卖 " + r.sold + '">' +
+                  '<div class="prep" style="height:' + ph + '%"><div class="soldbar" style="height:' + (r.prepared ? Math.round(r.sold / r.prepared * 100) : 0) + '%;position:absolute;bottom:0;left:0;right:0"></div></div>' +
+                  '<div class="bar-lab">' + r.date.slice(5).replace("-", "/") + "</div></div>";
+              }).join("");
+              var rows = g.items.map(function (r) {
+                var l = r.prepared - r.sold;
+                var wr = r.prepared ? l / r.prepared : 0;
+                var cls = wr > 0.2 ? "high" : (wr > 0.1 ? "mid" : "");
+                return '<div class="rec-row">' +
+                  '<span class="date">' + esc(fmtDate(r.date)) + "</span>" +
+                  '<span class="nums">备 <b>' + r.prepared + "</b> · 卖 <b>" + r.sold + "</b> · 剩 <b>" + l + "</b></span>" +
+                  '<span class="waste-pill ' + cls + '">剩 ' + Math.round(wr * 100) + "%</span>" +
+                  '<button class="icon-btn" type="button" data-del="' + r.id + '" aria-label="删除这条记录：' + esc(g.dish) + " " + esc(fmtDate(r.date)) + '">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7"/></svg>' +
+                  "</button></div>";
+              }).join("");
+              var cost = g.items[0].cost;
+              return '<div class="dish-block"><div class="dish-head"><h3>' + esc(g.dish) + "</h3>" +
+                '<span class="meta">' + g.items.length + " 条记录" + (cost ? " · 每份成本 S$" + cost.toFixed(1) : "") + "</span></div>" +
+                '<div class="bars" aria-hidden="true">' + bars + "</div>" + rows + "</div>";
+            }).join("");
+            list.querySelectorAll("[data-del]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                var id = Number(btn.getAttribute("data-del"));
+                records = records.filter(function (r) { return r.id !== id; });
+                if (!records.length) isDemo = false;
+                render();
+                toast("已删除这条记录");
+              });
+            });
+          }
+
+          /* tomorrow hint */
+          var tm = new Date(); tm.setDate(tm.getDate() + 1);
+          var hint = "明天是" + WEEK[tm.getDay()] + "。";
+          if (tm.getDay() === 0 || tm.getDay() === 6) hint += "周末人流通常比平日多，可以选「人流多一点」看看建议怎么变。";
+          else hint += "平日先按「和平时差不多」就行。";
+          $("tomorrowHint").textContent = hint;
+
+          /* suggestions */
+          var grid = $("sugGrid");
+          if (!records.length) {
+            grid.innerHTML = '<div class="empty">先记下至少一天的数，这里就会出现明天的建议量。</div>';
+          } else {
+            grid.innerHTML = groupByDish().map(function (g) {
+              var s = suggestionFor(g.items);
+              var diff = s.sug - Math.round(s.avgPrep);
+              var deltaHtml = diff < 0
+                ? '<div class="delta down">比最近平均备货少 ' + Math.abs(diff) + " 份</div>"
+                : (diff > 0 ? '<div class="delta up">比最近平均备货多 ' + diff + " 份</div>"
+                : '<div class="delta">和最近平均备货差不多</div>');
+              var wrCls = s.wasteRate > 0.2 ? "high" : (s.wasteRate > 0.1 ? "mid" : "");
+              return '<article class="sug"><div class="dish">' + esc(g.dish) + "</div>" +
+                '<div class="big">' + s.sug + " <small>份</small></div>" + deltaHtml +
+                '<p class="why">' + esc(s.why) + "</p>" +
+                '<div class="rate"><span class="waste-pill ' + wrCls + '">剩菜率 ' + Math.round(s.wasteRate * 100) + "%</span> " +
+                '<span class="waste-pill">按最近 ' + s.days + " 天算</span></div></article>";
+            }).join("");
+          }
+          $("demoNote").style.display = isDemo ? "block" : "none";
+        }
+
+        /* ---------- form ---------- */
+        var form = $("recForm");
+        $("fDate").value = dstr(0);
+        function updatePreview() {
+          var p = Number($("fPrep").value), s = Number($("fSold").value);
+          var box = $("leftPreview");
+          if ($("fPrep").value === "" || $("fSold").value === "") {
+            box.textContent = "填好备货和卖出，这里会算出今天剩多少。";
+            return;
+          }
+          if (s > p) { box.innerHTML = "卖出不能比备货多，检查一下数字。"; return; }
+          var l = p - s;
+          var wr = p ? Math.round(l / p * 100) : 0;
+          var cost = Number($("fCost").value);
+          var money = cost > 0 && l > 0 ? "，约等于丢掉 S$" + (l * cost).toFixed(1) + " 的成本" : "";
+          box.innerHTML = "今天剩 <b>" + l + " 份</b>，剩菜率 " + wr + "%" + esc(money) + "。";
+        }
+        ["fPrep", "fSold", "fCost"].forEach(function (id) { $(id).addEventListener("input", updatePreview); });
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var err = $("formErr");
+          function fail(msg) { err.textContent = msg; err.classList.add("show"); }
+          err.classList.remove("show");
+          var dish = $("fDish").value.trim();
+          var date = $("fDate").value;
+          var prep = Number($("fPrep").value), sold = Number($("fSold").value);
+          var cost = Number($("fCost").value) || 0;
+          if (!dish) return fail("先填菜名，比如「海南鸡饭」。");
+          if (!date) return fail("先选日期。");
+          if ($("fPrep").value === "" || $("fSold").value === "" || isNaN(prep) || isNaN(sold) || prep < 0 || sold < 0) return fail("备货和卖出都要填 0 或更大的整数。");
+          if (sold > prep) return fail("卖出份数不能比备货多，再检查一下。");
+          if (records.some(function (r) { return r.dish === dish && r.date === date; })) return fail("「" + dish + "」在这一天已经记过了。记错了的话，先在右边删掉旧的那条再填。");
+          if (!cost) {
+            var prev = records.filter(function (r) { return r.dish === dish; })[0];
+            if (prev && prev.cost) cost = prev.cost;
+          }
+          records.push(mk(dish, date, Math.round(prep), Math.round(sold), cost));
+          form.reset();
+          $("fDate").value = dstr(0);
+          $("fDish").value = dish;
+          updatePreview();
+          render();
+          toast("记好了：" + dish + "，明天的建议量已更新");
+        });
+
+        $("clearDemo").addEventListener("click", function () {
+          records = [];
+          isDemo = false;
+          render();
+          toast("示例已清空，填你的第一道菜吧");
+          $("fDish").focus();
+        });
+
+        /* ---------- flow picker ---------- */
+        document.querySelectorAll(".flow-picker button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.querySelectorAll(".flow-picker button").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+            btn.setAttribute("aria-pressed", "true");
+            flowFactor = Number(btn.getAttribute("data-flow"));
+            render();
+          });
+        });
+
+        /* ---------- export / copy ---------- */
+        function download(name, text, type) {
+          var blob = new Blob([text], { type: type });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        }
+        $("dlCsv").addEventListener("click", function () {
+          if (!records.length) return toast("还没有记录可导出");
+          var lines = ["日期,菜名,备货,卖出,剩余,剩菜率,每份成本(S$)"];
+          records.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (r) {
+            var l = r.prepared - r.sold;
+            var wr = r.prepared ? (l / r.prepared * 100).toFixed(1) + "%" : "0%";
+            lines.push([r.date, '"' + r.dish.replace(/"/g, '""') + '"', r.prepared, r.sold, l, wr, r.cost || ""].join(","));
+          });
+          download("备货记录.csv", "﻿" + lines.join("\n"), "text/csv;charset=utf-8");
+          toast("记录已导出为 CSV 文件");
+        });
+        $("dlHtml").addEventListener("click", function () {
+          var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+          download("index.html", html, "text/html;charset=utf-8");
+          toast("index.html 已下载，传到 GitHub 仓库就能用");
+        });
+        function copyText(text, okMsg) {
+          function done() { toast(okMsg); }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else fallback();
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { toast("复制没成功，长按代码手动复制吧"); }
+            ta.remove();
+          }
+        }
+        $("copyList").addEventListener("click", function () {
+          if (!records.length) return toast("还没有记录，先记一天的数");
+          var tm = new Date(); tm.setDate(tm.getDate() + 1);
+          var lines = ["明天备货清单（" + (tm.getMonth() + 1) + "月" + tm.getDate() + "日 " + WEEK[tm.getDay()] + "）"];
+          groupByDish().forEach(function (g) {
+            lines.push("· " + g.dish + "：" + suggestionFor(g.items).sug + " 份");
+          });
+          copyText(lines.join("\n"), "备货清单已复制，去粘贴到微信或备忘录吧");
+        });
+        document.querySelectorAll("[data-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var which = btn.getAttribute("data-copy");
+            var el = which === "sql" ? $("sqlCode") : $("readmeCode");
+            copyText(el.textContent, which === "sql" ? "SQL 已复制，去 Supabase 粘贴运行" : "README 已复制，去 GitHub 粘贴");
+          });
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
